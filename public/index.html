@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeTalk · 开发者暗色协作工作台</title>
+  <link rel="stylesheet" href="./assets/theme.css" />
+  <link rel="stylesheet" href="./assets/workspace.css" />
+</head>
+<body class="workspace-body">
+  <div class="app-shell">
+    <!-- Top Global Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="topbar-icon-btn mobile-menu-btn" id="mobile-menu-btn" title="展开频道栏" aria-label="展开频道栏">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <button class="topbar-icon-btn" id="history-back-btn" title="返回上一个频道" aria-label="后退" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="topbar-icon-btn" id="history-forward-btn" title="前进" aria-label="前进" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="topbar-icon-btn" id="recent-history-btn" title="快速跳转历史 (Ctrl+K)" aria-label="历史记录">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        </button>
+      </div>
+
+      <button class="topbar-search" id="global-search-trigger" type="button" aria-label="搜索工作区">
+        <span class="topbar-search-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+          <span>搜索 CodeTalk 频道、成员或消息...</span>
+        </span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+
+      <div class="topbar-right">
+        <a class="topbar-link-pill" href="./login.html" id="topbar-login-link">切换登录</a>
+        <a class="topbar-link-pill accent" href="./register.html">注册账号</a>
+      </div>
+    </header>
+
+    <!-- Main Workspace Frame -->
+    <div class="workspace-frame">
+      <!-- Far-Left Workspace Navigation Rail -->
+      <nav class="nav-rail" aria-label="工作区导航">
+        <button class="workspace-switcher" id="workspace-logo-btn" title="CodeTalk HQ 工作区">
+          <span class="ct-brand-logo">&lt;/&gt;</span>
+        </button>
+
+        <button class="rail-item active" data-rail="home" title="首页">
+          <span class="rail-icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>
+          </span>
+          <span>首页</span>
+        </button>
+
+        <button class="rail-item" data-rail="dms" title="私信">
+          <span class="rail-icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="rail-badge" id="rail-dm-badge" style="display:none;">0</span>
+          </span>
+          <span>私信</span>
+        </button>
+
+        <button class="rail-item" data-rail="activity" title="活动与提及">
+          <span class="rail-icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="rail-badge" id="rail-activity-badge">2</span>
+          </span>
+          <span>活动</span>
+        </button>
+
+        <button class="rail-item" data-rail="saved" title="稍后处理 / 收藏">
+          <span class="rail-icon-box">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>收藏</span>
+        </button>
+
+        <div class="rail-spacer"></div>
+
+        <button class="rail-plus-btn" id="rail-create-btn" title="新建频道">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+
+        <button class="rail-user-btn" id="user-menu-trigger" title="当前用户状态与账号">
+          <span class="avatar" id="rail-user-avatar" style="background:#007a5a;">N</span>
+          <span class="rail-user-presence" id="rail-user-presence"></span>
+        </button>
+      </nav>
+
+      <!-- Main Workspace Shell -->
+      <div class="workspace-container">
+        <!-- Channel & DM Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="频道与私信列表">
+          <div class="sidebar-header">
+            <button class="workspace-title-btn" id="workspace-title-btn" type="button">
+              <span>CodeTalk HQ</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <button class="compose-btn" id="compose-new-btn" title="新频道 / 快速跳转">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+          </div>
+
+          <div class="sidebar-scroll">
+            <div class="sidebar-quick-nav">
+              <button class="channel-item" data-special-view="threads">
+                <span class="channel-item-left">
+                  <span class="channel-prefix">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  </span>
+                  <span class="channel-name">全部子主题</span>
+                </span>
+              </button>
+              <button class="channel-item" data-special-view="activity">
+                <span class="channel-item-left">
+                  <span class="channel-prefix">@</span>
+                  <span class="channel-name">提及与回应</span>
+                </span>
+                <span class="channel-unread-pill" id="sidebar-activity-pill">2</span>
+              </button>
+              <button class="channel-item" data-special-view="saved">
+                <span class="channel-item-left">
+                  <span class="channel-prefix">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  </span>
+                  <span class="channel-name">已收藏消息</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- Channels Group -->
+            <div class="sidebar-section" id="section-channels">
+              <div class="sidebar-section-header">
+                <button class="sidebar-section-toggle" type="button" data-collapse="section-channels">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                  <span>频道</span>
+                </button>
+                <button class="sidebar-add-btn" id="add-channel-btn" title="创建频道" aria-label="创建频道">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+              <div class="sidebar-list" id="channel-list"></div>
+            </div>
+
+            <!-- Direct Messages Group -->
+            <div class="sidebar-section" id="section-dms">
+              <div class="sidebar-section-header">
+                <button class="sidebar-section-toggle" type="button" data-collapse="section-dms">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                  <span>私信</span>
+                </button>
+                <button class="sidebar-add-btn" id="add-dm-btn" title="快速查找成员" aria-label="查找成员">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+              </div>
+              <div class="sidebar-list" id="dm-list"></div>
+            </div>
+          </div>
+
+          <div class="sidebar-footer">
+            <span class="tls-pill">
+              <span class="status-dot online"></span>
+              <span>TLS 1.3 · 已加密</span>
+            </span>
+            <span id="sidebar-current-user">@neon</span>
+          </div>
+        </aside>
+
+        <!-- Main Chat Stream Pane -->
+        <main class="main-pane">
+          <header class="chat-header">
+            <div class="chat-header-left">
+              <button class="chat-channel-title" id="chat-channel-title-btn" type="button">
+                <span id="chat-header-prefix">#</span>
+                <span id="chat-header-name">core-dev</span>
+              </button>
+              <button class="star-btn" id="channel-star-btn" title="星标此频道" aria-label="星标频道">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </button>
+              <span class="chat-topic" id="chat-header-topic">HTTPS / Express SSE 核心架构与双层加密讨论</span>
+            </div>
+
+            <div class="chat-header-right">
+              <button class="members-pill" id="toggle-details-btn" type="button" title="查看频道成员与详情">
+                <span class="avatar-stack" id="header-avatar-stack"></span>
+                <span id="header-member-count">4</span>
+              </button>
+              <button class="header-action-btn" id="header-search-btn" type="button" title="搜索消息">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <!-- Scrollable Messages Area -->
+          <section class="message-stream" id="message-stream" aria-live="polite"></section>
+
+          <!-- Bottom Message Composer -->
+          <div class="composer-wrap" id="composer-wrap">
+            <div class="composer-box">
+              <!-- Emoji Picker Popover -->
+              <div class="emoji-popover" id="emoji-popover">
+                <div class="emoji-popover-title">常用表情</div>
+                <div class="emoji-grid" id="emoji-grid"></div>
+              </div>
+
+              <div class="composer-toolbar" aria-label="文本格式工具栏">
+                <button class="fmt-btn" type="button" data-fmt="bold" title="加粗 (**text**)"><strong>B</strong></button>
+                <button class="fmt-btn" type="button" data-fmt="italic" title="斜体 (*text*)"><em>I</em></button>
+                <button class="fmt-btn" type="button" data-fmt="strike" title="删除线 (~~text~~)"><s>S</s></button>
+                <span class="fmt-sep"></span>
+                <button class="fmt-btn" type="button" data-fmt="code" title="行内代码 (`code`)">&lt;/&gt;</button>
+                <button class="fmt-btn" type="button" data-fmt="codeblock" title="代码块 (```js)">{ }</button>
+                <button class="fmt-btn" type="button" data-fmt="quote" title="引用 (> quote)">“ ”</button>
+              </div>
+
+              <textarea
+                id="composer-input"
+                class="composer-textarea"
+                rows="1"
+                placeholder="发送消息至 #core-dev"
+                aria-label="输入消息"
+              ></textarea>
+
+              <div class="composer-footer">
+                <div class="composer-footer-left">
+                  <button class="fmt-btn" type="button" id="attach-btn" title="添加文件附件">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  </button>
+                  <button class="fmt-btn" type="button" id="emoji-picker-btn" title="插入表情">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                  </button>
+                  <button class="fmt-btn" type="button" id="mention-btn" title="提及成员 (@)">@</button>
+                </div>
+
+                <div class="composer-footer-right">
+                  <span class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
+                  <button class="send-btn" id="send-btn" type="button" disabled aria-label="发送消息">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="typing-bar" id="typing-bar"></div>
+          </div>
+        </main>
+
+        <!-- Right Contextual Drawer (Thread or Channel Details) -->
+        <aside class="right-drawer" id="right-drawer" aria-label="上下文侧栏">
+          <div class="drawer-header">
+            <div class="drawer-title-group">
+              <span class="drawer-title" id="drawer-title">子主题</span>
+              <span class="drawer-subtitle" id="drawer-subtitle">#core-dev</span>
+            </div>
+            <button class="drawer-close-btn" id="drawer-close-btn" title="关闭侧栏" aria-label="关闭侧栏">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div class="drawer-body" id="drawer-body"></div>
+          <div class="drawer-composer" id="drawer-composer" style="display:none;">
+            <div class="composer-box">
+              <textarea
+                id="thread-input"
+                class="composer-textarea"
+                rows="2"
+                placeholder="回复此主题..."
+                aria-label="回复主题"
+              ></textarea>
+              <div class="composer-footer">
+                <span class="composer-hint">Enter 回复</span>
+                <button class="send-btn" id="thread-send-btn" type="button" disabled aria-label="发送主题回复">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Popover -->
+  <div class="user-popover" id="user-popover">
+    <div class="user-popover-head">
+      <span class="avatar avatar-lg" id="popover-user-avatar" style="background:#007a5a;">N</span>
+      <div>
+        <div class="user-popover-name" id="popover-user-name">neon</div>
+        <div class="user-popover-status">
+          <span class="status-dot online" id="popover-status-dot"></span>
+          <span id="popover-status-text">在线 · 专注编码中</span>
+        </div>
+      </div>
+    </div>
+    <div class="popover-menu-list">
+      <button class="popover-menu-item" type="button" data-set-status="online">
+        <span>设为在线</span>
+        <span class="status-dot online"></span>
+      </button>
+      <button class="popover-menu-item" type="button" data-set-status="away">
+        <span>设为暂时离开</span>
+        <span class="status-dot away"></span>
+      </button>
+      <button class="popover-menu-item" type="button" data-set-status="dnd">
+        <span>开启勿扰模式</span>
+        <span class="status-dot dnd"></span>
+      </button>
+      <div class="popover-divider"></div>
+      <a class="popover-menu-item" href="./login.html">切换登录账号</a>
+      <a class="popover-menu-item" href="./register.html">注册新账号</a>
+      <button class="popover-menu-item" type="button" id="logout-btn" style="color:#f47295;">退出登录</button>
+    </div>
+  </div>
+
+  <!-- Quick Switcher / Search Modal (Ctrl + K) -->
+  <div class="modal-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-labelledby="search-modal-label">
+    <div class="modal-dialog">
+      <div class="quick-search-input-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ababad" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+        <input
+          id="quick-search-input"
+          class="quick-search-input"
+          type="text"
+          placeholder="搜索频道、成员或消息关键词..."
+          aria-label="搜索频道、成员或消息"
+        />
+        <span class="kbd">ESC</span>
+      </div>
+      <div class="quick-search-results" id="quick-search-results"></div>
+    </div>
+  </div>
+
+  <!-- Create Channel Modal -->
+  <div class="modal-backdrop" id="create-channel-modal" role="dialog" aria-modal="true" aria-labelledby="create-channel-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="create-channel-title">创建新频道</h2>
+        <button class="drawer-close-btn" type="button" data-close-modal="create-channel-modal" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="create-channel-form">
+        <div class="modal-body">
+          <div class="field-group">
+            <label class="field-label" for="new-channel-name">频道名称</label>
+            <input class="field-input" id="new-channel-name" type="text" placeholder="例如 api-v2 或 release-notes" maxlength="32" required />
+            <div class="field-help">自动转为小写短横线格式，支持字母、数字与中文。</div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-channel-topic">频道简介（可选）</label>
+            <input class="field-input" id="new-channel-topic" type="text" placeholder="说明该频道用于讨论什么主题" maxlength="80" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <span class="field-label">可见性</span>
+            <div class="radio-row">
+              <label class="radio-card">
+                <input type="radio" name="channel-visibility" value="public" checked />
+                <span># 公开频道</span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="channel-visibility" value="private" />
+                <span>🔒 私密频道</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" type="button" data-close-modal="create-channel-modal">取消</button>
+          <button class="btn-primary" type="submit">创建频道</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="./assets/crypto.js"></script>
+  <script src="./assets/workspace.js"></script>
+</body>
+</html>
