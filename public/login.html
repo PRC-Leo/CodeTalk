@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录到 CodeTalk 工作区</title>
+  <link rel="stylesheet" href="./assets/theme.css" />
+  <link rel="stylesheet" href="./assets/auth.css" />
+</head>
+<body class="auth-body">
+  <header class="auth-topbar">
+    <a class="auth-brand" href="./index.html">
+      <span class="ct-brand-logo">&lt;/&gt;</span>
+      <span>CodeTalk</span>
+    </a>
+    <div class="auth-topbar-right">
+      <span>还没有工作区账号？</span>
+      <a class="btn-secondary" href="./register.html">创建账号</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-container">
+      <div class="auth-heading">
+        <div class="auth-workspace-chip">
+          <span class="status-dot online"></span>
+          <span>CodeTalk HQ · 安全工作区</span>
+        </div>
+        <h1>登录到 CodeTalk</h1>
+        <p>使用你的工作区账号登录，继续团队实时协作</p>
+      </div>
+
+      <section class="auth-card">
+        <form id="login-form" autocomplete="off" novalidate>
+          <div class="auth-form-group">
+            <label class="auth-label" for="account">
+              <span>账号</span>
+              <span class="auth-label-meta">2–32 位字母/数字/_/-</span>
+            </label>
+            <input
+              class="auth-input"
+              id="account"
+              type="text"
+              placeholder="例如 leo 或 neon"
+              required
+            />
+            <div class="auth-error" id="account-error"></div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="password">
+              <span>密码</span>
+              <span class="auth-label-meta">本地 SHA-256 摘要</span>
+            </label>
+            <div class="auth-input-wrap">
+              <input
+                class="auth-input has-toggle"
+                id="password"
+                type="password"
+                placeholder="输入登录密码"
+                required
+              />
+              <button class="auth-toggle-pwd" type="button" data-target="password">显示</button>
+            </div>
+            <div class="auth-error" id="password-error"></div>
+          </div>
+
+          <button class="btn-primary auth-submit" type="submit" id="submit-btn">
+            登录并进入工作台
+          </button>
+        </form>
+
+        <div class="auth-success-banner" id="success-banner"></div>
+
+        <div class="auth-switch">
+          暂不登录？<a href="./index.html">返回工作台</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="auth-footer">
+    CodeTalk · 明文密码仅在浏览器本地参与加盐哈希
+  </footer>
+
+  <script src="./assets/crypto.js"></script>
+  <script>
+    const accountEl = document.getElementById('account');
+    const passwordEl = document.getElementById('password');
+    const accountErrorEl = document.getElementById('account-error');
+    const passwordErrorEl = document.getElementById('password-error');
+    const formEl = document.getElementById('login-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const successBanner = document.getElementById('success-banner');
+
+    window.CodeTalkAuth.bindPasswordToggles();
+    window.CodeTalkAuth.bindFieldClear(accountEl, accountErrorEl);
+    window.CodeTalkAuth.bindFieldClear(passwordEl, passwordErrorEl);
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = window.CodeTalkAuth.validateRequiredFields([
+        {
+          input: accountEl,
+          errorEl: accountErrorEl,
+          message: '请输入账号',
+          validator: (v) => (/^[a-zA-Z0-9_-]{2,32}$/.test(v) ? '' : '账号需为 2–32 位字母、数字、下划线或连字符')
+        },
+        { input: passwordEl, errorEl: passwordErrorEl, message: '请输入密码' }
+      ]);
+      if (!ok) return;
+
+      const account = accountEl.value.trim();
+      const password = passwordEl.value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '正在本地计算摘要...';
+
+      const passwordHash = await window.CodeTalkAuth.computeClientHash(password, account);
+      window.CodeTalkAuth.saveSession(account, passwordHash);
+
+      successBanner.textContent = `✓ 已以 @${account} 身份登录成功，正在进入工作台...`;
+      successBanner.classList.add('show');
+
+      setTimeout(() => {
+        window.location.href = './index.html';
+      }, 450);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 3443
+  },
+  "https": {
+    "certPath": "./certs/cert.pem",
+    "keyPath": "./certs/key.pem"
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 3306,
+    "database": "codetalk-data",
+    "connectionLimit": 10
+  },
+  "cors": {
+    "origin": "*"
+  },
+  "jwt": {
+    "expiresIn": "7d"
+  }
+}

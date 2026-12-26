@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>注册 · CodeTalk 工作区</title>
+  <link rel="stylesheet" href="./assets/theme.css" />
+  <link rel="stylesheet" href="./assets/auth.css" />
+</head>
+<body class="auth-body">
+  <header class="auth-topbar">
+    <a class="auth-brand" href="./index.html">
+      <span class="ct-brand-logo">&lt;/&gt;</span>
+      <span>CodeTalk</span>
+    </a>
+    <div class="auth-topbar-right">
+      <span>已有工作区账号？</span>
+      <a class="btn-secondary" href="./login.html">去登录</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-container">
+      <div class="auth-heading">
+        <div class="auth-workspace-chip">
+          <span class="status-dot online"></span>
+          <span>CodeTalk HQ · 创建成员身份</span>
+        </div>
+        <h1>加入 CodeTalk 工作区</h1>
+        <p>账号将作为前端盐值参与哈希，注册完成后自动进入聊天工作台</p>
+      </div>
+
+      <section class="auth-card">
+        <form id="register-form" autocomplete="off" novalidate>
+          <div class="auth-form-group">
+            <label class="auth-label" for="account">
+              <span>账号</span>
+              <span class="auth-label-meta">明文 · 兼作前端盐值</span>
+            </label>
+            <input
+              class="auth-input"
+              id="account"
+              type="text"
+              placeholder="例如 dev_leo"
+              required
+            />
+            <div class="auth-error" id="account-error"></div>
+          </div>
+
+          <div class="auth-form-group">
+            <label class="auth-label" for="password">
+              <span>密码</span>
+              <span class="auth-label-meta">本地 SHA-256 摘要</span>
+            </label>
+            <div class="auth-input-wrap">
+              <input
+                class="auth-input has-toggle"
+                id="password"
+                type="password"
+                placeholder="设置登录密码"
+                required
+              />
+              <button class="auth-toggle-pwd" type="button" data-target="password">显示</button>
+            </div>
+            <div class="auth-error" id="password-error"></div>
+            <div class="strength-meter">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <div class="strength-label" id="strength-text">密码强度：待输入</div>
+          </div>
+
+          <button class="btn-primary auth-submit" type="submit" id="submit-btn">
+            创建账号并进入工作台
+          </button>
+        </form>
+
+        <div class="auth-success-banner" id="success-banner"></div>
+
+        <div class="auth-switch">
+          返回工作台？<a href="./index.html">直接进入 CodeTalk HQ</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="auth-footer">
+    CodeTalk · 全链路 TLS 加密与双层加盐认证
+  </footer>
+
+  <script src="./assets/crypto.js"></script>
+  <script>
+    const accountEl = document.getElementById('account');
+    const passwordEl = document.getElementById('password');
+    const accountErrorEl = document.getElementById('account-error');
+    const passwordErrorEl = document.getElementById('password-error');
+    const strengthFill = document.getElementById('strength-fill');
+    const strengthText = document.getElementById('strength-text');
+    const formEl = document.getElementById('register-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const successBanner = document.getElementById('success-banner');
+
+    window.CodeTalkAuth.bindPasswordToggles();
+    window.CodeTalkAuth.bindFieldClear(accountEl, accountErrorEl);
+    window.CodeTalkAuth.bindFieldClear(passwordEl, passwordErrorEl);
+
+    const updateStrength = (pwd) => {
+      if (!pwd) {
+        strengthFill.style.width = '0%';
+        strengthText.textContent = '密码强度：待输入';
+        return;
+      }
+      let score = 0;
+      if (pwd.length >= 6) score++;
+      if (pwd.length >= 10) score++;
+      if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+      if (/\d/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) score++;
+
+      const levels = [
+        { w: '25%', c: '#e01e5a', t: '较弱' },
+        { w: '50%', c: '#e8912d', t: '一般' },
+        { w: '75%', c: '#1d9bd1', t: '良好' },
+        { w: '100%', c: '#2bac76', t: '极强' }
+      ];
+      const lv = levels[Math.min(score, 3)];
+      strengthFill.style.width = lv.w;
+      strengthFill.style.background = lv.c;
+      strengthText.textContent = `密码强度：${lv.t}`;
+    };
+
+    passwordEl.addEventListener('input', () => updateStrength(passwordEl.value));
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = window.CodeTalkAuth.validateRequiredFields([
+        {
+          input: accountEl,
+          errorEl: accountErrorEl,
+          message: '请输入账号',
+          validator: (v) => (/^[a-zA-Z0-9_-]{2,32}$/.test(v) ? '' : '账号需为 2–32 位字母、数字、下划线或连字符')
+        },
+        { input: passwordEl, errorEl: passwordErrorEl, message: '请输入密码' }
+      ]);
+      if (!ok) return;
+
+      const account = accountEl.value.trim();
+      const password = passwordEl.value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '正在本地生成身份...';
+
+      const passwordHash = await window.CodeTalkAuth.computeClientHash(password, account);
+      window.CodeTalkAuth.saveSession(account, passwordHash);
+
+      successBanner.textContent = `✓ 已创建账号 @${account}，正在进入工作台...`;
+      successBanner.classList.add('show');
+
+      setTimeout(() => {
+        window.location.href = './index.html';
+      }, 450);
+    });
+  </script>
+</body>
+</html>
